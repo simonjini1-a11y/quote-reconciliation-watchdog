@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quote-PDF Reconciliation Watchdog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 860px;
+         margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+  h1 { font-size: 1.5rem; }
+  .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 20px 0; }
+  .stat { flex: 1; min-width: 140px; border: 1px solid #8884; border-radius: 10px;
+          padding: 14px 16px; }
+  .stat .n { font-size: 1.8rem; font-weight: 700; }
+  .stat .l { font-size: 0.8rem; opacity: 0.7; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #8883; }
+  code { background: #8882; padding: 1px 5px; border-radius: 4px; }
+  footer { margin-top: 40px; font-size: 0.8rem; opacity: 0.6; }
+</style>
+</head>
+<body>
+<h1>Quote-PDF Reconciliation Watchdog</h1>
+<p>A live, scheduled demo of a stable-id reconciliation pattern: originally built
+to fix a production bug where quotes were matched by spreadsheet row position
+(which silently broke on re-sort), replaced with a stable id derived from the
+quote itself. This repo runs on a schedule via GitHub Actions against fully
+synthetic data - no real company, customer, or product data appears anywhere
+here.</p>
+
+<div class="stat-row">
+  <div class="stat"><div class="n">2</div><div class="l">runs so far</div></div>
+  <div class="stat"><div class="n">16</div><div class="l">synthetic quotes tracked</div></div>
+  <div class="stat"><div class="n">16</div><div class="l">PDFs recovered total</div></div>
+  <div class="stat"><div class="n">2026-12-23T08:31:25+00:00Z</div><div class="l">last run (UTC)</div></div>
+</div>
+
+<h2>Run history</h2>
+<table>
+<tr><th>Run (UTC)</th><th>Total quotes</th><th>Missing found</th><th>Recovered ids</th></tr>
+<tr><td>2026-12-23T08:31:25+00:00Z</td><td>16</td><td>8</td><td><code>Q-20261223045425-44GM;Q-20261222231225-TRND;Q-20261223074725-Q39F;Q-20261222230325-QY3V;Q-20261223014225-E1RV;Q-20261223030725-P42K;Q-20261223052325-FB52;Q-20261223075325-IEFB</code></td></tr>
+<tr><td>2026-12-23T08:31:21Z</td><td>8</td><td>8</td><td><code>Q-20261223021421-PHOI;Q-20261222233421-QM3Q;Q-20261223060421-FE95;Q-20261222223121-B8ID;Q-20261223020121-J7A3;Q-20261223073821-6LMV;Q-20261222231121-RLPP;Q-20261223081721-SNVL</code></td></tr>
+</table>
+
+<footer>
+Source: <a href="https://github.com/simonjini1-a11y/quote-reconciliation-watchdog">github.com/simonjini1-a11y/quote-reconciliation-watchdog</a> &middot;
+regenerated automatically on each scheduled run.
+</footer>
+</body>
+</html>
