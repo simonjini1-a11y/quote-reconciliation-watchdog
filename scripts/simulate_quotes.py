@@ -10,6 +10,16 @@ Appends new rows to data/quotes_ledger.csv.
 Each run also randomly "forgets" to generate a PDF for a small percentage of
 quotes (simulating a transient failure during the original send), which is
 exactly the kind of gap the reconcile step is designed to catch and fix.
+
+31/12/2026 bug fix: this script used to only WRITE "yes"/"no" into the
+pdf_generated_at_send_time column without ever actually creating a PDF file
+for either case - so every single quote, 100% of them, showed up as "missing"
+on the very next reconcile.py run, not just the simulated failure_rate
+fraction. That made the live dashboard's own numbers contradict the project's
+stated point (recovering an occasional failure, not literally every quote,
+every day, forever). Now the "yes" case genuinely creates the PDF here, at
+simulated send time, so reconcile.py's "missing" count actually reflects
+pdf_failure_rate as intended.
 """
 import csv
 import random
@@ -17,8 +27,11 @@ import string
 import datetime
 import pathlib
 
+from pdf_lib import generate_pdf
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "data" / "quotes_ledger.csv"
+PDF_DIR = ROOT / "data" / "pdfs"
 
 FAKE_COMPANIES = [
     "Acme Analytical Labs", "Northbridge Diagnostics", "Blue Harbor Testing",
@@ -67,14 +80,25 @@ def main(n_new: int = 8, pdf_failure_rate: float = 0.15):
             qid = random_id(ts)
         existing_ids.add(qid)
         pdf_generated = random.random() > pdf_failure_rate
-        rows.append({
+        row = {
             "quote_id": qid,
             "company": random.choice(FAKE_COMPANIES),
             "item": random.choice(FAKE_ITEMS),
-            "timestamp": ts.isoformat(timespec="seconds") + "Z",
+            # 31/12/2026: was `ts.isoformat(timespec="seconds") + "Z"`, which produces
+            # "...+00:00Z" - a double timezone marker that datetime.fromisoformat()
+            # (and most strict parsers) reject outright. .replace() turns the real
+            # "+00:00" offset into a plain trailing "Z" instead of appending a second one.
+            "timestamp": ts.isoformat(timespec="seconds").replace("+00:00", "Z"),
             "status": "sent",
             "pdf_generated_at_send_time": "yes" if pdf_generated else "no",
-        })
+        }
+        if pdf_generated:
+            generate_pdf(
+                PDF_DIR, row,
+                "This PDF was generated normally at send time. "
+                "All data on this document is synthetic demo data.",
+            )
+        rows.append(row)
 
     with LEDGER.open("a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

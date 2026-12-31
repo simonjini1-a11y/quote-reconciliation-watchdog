@@ -29,12 +29,17 @@ file):
 
 1. `scripts/simulate_quotes.py` - appends a handful of new **synthetic**
    quote requests to `data/quotes_ledger.csv` (fake companies, fake lab
-   equipment line items only - see the hardcoded lists in the script).
-   Some are randomly marked as if their PDF failed to generate at send time,
-   to keep recreating the scenario this project exists to catch.
+   equipment line items only - see the hardcoded lists in the script), and
+   genuinely generates a PDF immediately for most of them (via
+   `scripts/pdf_lib.py`), to simulate sending succeeding normally. A small
+   random fraction is deliberately left without a PDF, to keep recreating
+   the scenario this project exists to catch.
 2. `scripts/reconcile.py` - compares the ledger against the PDFs that
    actually exist on disk, matched by `quote_id` (never row order), and
-   regenerates a PDF for every quote found missing one.
+   regenerates a PDF for every quote found missing one. It also prunes
+   ledger rows (and their PDFs) older than 30 days and caps the run-history
+   log at 200 rows, so this repo doesn't grow without bound now that it
+   runs forever on a daily schedule.
 3. `scripts/build_report.py` - rebuilds `docs/index.html`, a small public
    dashboard with run history, totals, and which quote ids were recovered.
 4. The workflow commits the updated data/dashboard back to the repo and
